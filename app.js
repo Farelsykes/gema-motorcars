@@ -1,5 +1,5 @@
 const MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-const BR=['Toyota','Honda','Daihatsu','Suzuki','Mitsubishi','Nissan','Mazda','Hyundai','Kia','Wuling','Chery','BYD','MG','DFSK','Isuzu','Datsun','Subaru','Ford','Chevrolet','Jeep','Volkswagen','Peugeot','Renault','Citroën','Fiat','Opel','Skoda','BMW','Mercedes-Benz','Audi','Volvo','Mini','Lexus','Genesis','Land Rover','Jaguar','Porsche','Tesla','Maserati','Alfa Romeo','Bentley','Rolls-Royce','Aston Martin','Ferrari','Lamborghini','McLaren','Lotus','GWM','Tata'];
+const BR=['Toyota','Lexus','Lamborghini','Ferrari','Porsche','Ford'];
 const SEC=[
 ['Data Mobil',[['model','Model / tipe'],['varian','Varian'],['warna','Warna'],['plat','No. polisi'],['rangka','No. rangka'],['mesin','No. mesin'],['km','Odometer (km)','number'],['tahun','Tahun pembuatan','number'],['trans','Transmisi','select',['AT','MT','CVT']],['bbm','Bahan bakar','select',['Bensin','Diesel','Hybrid','Listrik']]]],
 ['Finance',[['beli','Harga beli (Rp)','number'],['servis','Biaya reparasi (Rp)','number'],['jual','Harga jual (Rp)','number'],['bayar','Pembayaran','select',['Cash','Kredit','Tukar tambah']],['dp','DP (Rp)','number'],['cicil','Cicilan per bulan (Rp)','number'],['tenor','Tenor (bulan)','number'],['leasing','Leasing / bank']]],
@@ -57,7 +57,7 @@ function carCard(c){
  return `<button class="car" data-id="${c.id}"><h3>${c.fotos&&c.fotos[0]?`<img class="cth" src="${esc(c.fotos[0])}" alt="">`:''}${esc(c.b)} ${esc(c.model)} <small>${esc(c.varian||'')}</small></h3><span class="badge ${sold(c)?'s':''}">${sold(c)?'Terjual':'Di showroom'}</span><small>${esc(c.plat||'Tanpa plat')} · ${esc(c.warna||'-')} · ${c.km?Number(c.km).toLocaleString('id-ID')+' km':'-'}</small><small style="justify-self:end">${rp(c.jual)}</small>${sold(c)?`<small class="grid-span" style="grid-column:1/-1">Pembeli: ${esc(c.buyer||'-')}</small>`:''}${w?`<span class="warn">Pajak jatuh tempo ${esc(c.pajak)}</span>`:''}</button>`}
 function brands(q){
  const g=$('#bg');if(!g)return;
- g.innerHTML=BR.filter(b=>b.toLowerCase().includes(q.toLowerCase())).map((b,i)=>{const n=count(c=>c.y===nav.y&&c.m===nav.m&&c.b===b);return `<button style="--i:${i}" class="tile brand ${n?'has':''}" data-b="${esc(b)}"><i style="background:${colorOf(b)}">${esc(b[0])}</i><span><span class="n">${esc(b)}</span><br><span class="c">${n?n+' unit':'Kosong'}</span></span></button>`}).join('')||'<div class="empty">Merek tidak ditemukan.</div>'}
+ const AB=[...new Set([...BR,...cars.map(c=>c.b).filter(Boolean)])];g.innerHTML=AB.filter(b=>b.toLowerCase().includes(q.toLowerCase())).map((b,i)=>{const n=count(c=>c.y===nav.y&&c.m===nav.m&&c.b===b);return `<button style="--i:${i}" class="tile brand ${n?'has':''}" data-b="${esc(b)}"><i style="background:${colorOf(b)}">${esc(b[0])}</i><span><span class="n">${esc(b)}</span><br><span class="c">${n?n+' unit':'Kosong'}</span></span></button>`}).join('')+'<button class="tile brand" data-nb="1"><i style="background:var(--ac)">+</i><span><span class="n">Tambah merek</span><br><span class="c">Merek lain</span></span></button>'}
 function openForm(c){
  const isNew=!c.id,snap0={...c};
  let h=`<h2>${isNew?'Tambah mobil':'Data mobil'}</h2><p class="sub" style="margin:0">${esc(nav.b)} · ${MON[nav.m-1]} ${nav.y}</p>${c.by?`<p class="sub" style="margin:4px 0 0;font-size:13px">Terakhir diubah oleh ${esc(c.by)}, ${new Date(c.at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}</p>`:''}<div id="f">`;
@@ -78,7 +78,7 @@ function pick(t,f){if(busy)return;busy=1;t.classList.add('sel');t.parentNode.que
 function fx(){const a=$('#app');a.classList.remove('vf','vb','still');void a.offsetWidth;if(dir==='n'){a.classList.add('still');dir='f'}else a.classList.add(dir==='b'?'vb':'vf');
  a.querySelectorAll('.tile:not(.brand),.car,.stats div,.empty,.search').forEach((e,i)=>e.style.setProperty('--i',i));
  a.querySelectorAll('.stats b').forEach(b=>{const n=+b.textContent;if(!n||a.classList.contains('still'))return;const t0=performance.now();(function s(t){const p=Math.min((t-t0)/800,1);b.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(s)})(t0)})}
-function closeM(){$('#modal').classList.remove('on')}
+function closeM(){$('#modal').classList.remove('on')} function addBrand(){if(!ADMIN)return toast('Hanya Admin yang bisa menambah merek');let n=(prompt('Nama merek baru:')||'').trim();if(!n)return;n=n[0].toUpperCase()+n.slice(1);if(BR.some(b=>b.toLowerCase()===n.toLowerCase()))return toast('Merek sudah ada');SET={...SET,brands:[...(SET.brands||[]),n]};saveSet();applySet();log('Menambah merek '+n);toast('Merek '+n+' ditambahkan')}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
 $('#app').addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
@@ -86,7 +86,7 @@ $('#app').addEventListener('click',e=>{
  if(t.dataset.y){pick(t,()=>{nav.y=+t.dataset.y})}
  else if(t.dataset.m){pick(t,()=>{nav.m=+t.dataset.m})}
  else if(t.dataset.b){pick(t,()=>{nav.b=t.dataset.b})}
- else if(t.id==='add')openForm({});
+ else if(t.dataset.nb)addBrand(); else if(t.id==='add')openForm({});
  else if(t.dataset.id){const c=cars.find(x=>x.id===t.dataset.id);if(!c)return;if(!nav.b){nav={y:c.y,m:c.m,b:c.b}}openForm(c)}
 });
 $('#app').addEventListener('input',e=>{
