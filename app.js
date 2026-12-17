@@ -1,5 +1,5 @@
 const MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-const BR=['Toyota','Lexus','Lamborghini','Ferrari','Porsche','Ford'];
+const BR=['Lamborghini','Ferrari','McLaren','Porsche','Rolls-Royce','Bentley','Mercedes-Benz','BMW','Audi','Land Rover','Lexus','Toyota'];
 const SEC=[
 ['Data Mobil',[['model','Model / tipe'],['varian','Varian'],['warna','Warna'],['plat','No. polisi'],['rangka','No. rangka'],['mesin','No. mesin'],['km','Odometer (km)','number'],['tahun','Tahun pembuatan','number'],['trans','Transmisi','select',['AT','MT','CVT']],['bbm','Bahan bakar','select',['Bensin','Diesel','Hybrid','Listrik']]]],
 ['Finance',[['beli','Harga beli (Rp)','number'],['servis','Biaya reparasi (Rp)','number'],['jual','Harga jual (Rp)','number'],['bayar','Pembayaran','select',['Cash','Kredit','Tukar tambah']],['dp','DP (Rp)','number'],['cicil','Cicilan per bulan (Rp)','number'],['tenor','Tenor (bulan)','number'],['leasing','Leasing / bank']]],
@@ -176,4 +176,4 @@ function initDB(){firebase.initializeApp(FB_CONFIG);auth=firebase.auth();C=fireb
   meUnsub=ref.onSnapshot(d=>{if(!d.exists){auth.signOut();return}const m={...d.data()},was=ME&&ME.role;setME(m);
    if(m.role==='baru'||!RL[m.role]){stopLive();cars=[];render();gate('wait');return}
    if(was&&was!==m.role)stopLive();startLive();if(first){first=false;log('Masuk ke aplikasi');toast('Selamat datang, '+(m.name||'').split(' ')[0])}},()=>gm('Gagal membaca profil.'))})}
-render();applySet();$('#set').onclick=openSettings;$('#rp').onclick=openReport;$('#me').onclick=openProfile;initDB();
+render();applySet();$('#set').onclick=openSettings;$('#rp').onclick=openReport;$('#me').onclick=openProfile;initDB();const VER='6';function chkV(){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(t=>{t=t.trim();if(t&&t!==VER){let o='';try{o=sessionStorage.getItem('rv')||''}catch(e){}if(o!==t){try{sessionStorage.setItem('rv',t)}catch(e){}location.replace(location.pathname+'?u='+t)}}}).catch(()=>{})}chkV();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkV()});
